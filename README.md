@@ -9,7 +9,9 @@ Webapp om de kosten van een feestje, weekend of vakantie tussen gezinnen te verd
 - **Verdelen**: per lijn "Iedereen" (volgens aantal personen) of enkel bepaalde gezinnen, eventueel in aantallen.
 - **Afrekening**: betaald vs. aandeel per gezin en de minimale overschrijvingen (wie betaalt wie), om te kopiëren naar WhatsApp.
 
-Live: https://jimhoefnagels.github.io/bonnetjes-delen/
+Live: https://jimhoefnagels.github.io/bonnetjes-delen/ toont voorlopig de startpagina met een knop naar de app op claude.ai.
+De Supabase-versie staat klaar op https://jimhoefnagels.github.io/bonnetjes-delen/supabase.html en werkt zodra stap 1 tot 3 hieronder gedaan zijn.
+Om ze de hoofdpagina te maken: hernoem `supabase.html` naar `index.html`.
 
 ## Hoe het in elkaar zit
 
