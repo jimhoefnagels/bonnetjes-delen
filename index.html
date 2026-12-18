@@ -488,6 +488,18 @@ dform.addEventListener('focusin',e=>{if(e.target.id==='fSearch'&&!e.target.value
 dform.addEventListener('submit',e=>{if(e.submitter?.value!=='x'){e.preventDefault()}});
 addEventListener('hashchange',()=>{S.tab='bon';render();snap()});
 
+/* ---------- buiten claude.ai (bv. GitHub Pages) ---------- */
+const APP_URL='https://claude.ai/artifact/J5Z9JrxUUhSbCJCHDRTicG';
+function landing(){
+  const steps=[['Maak je gezin','Log in met je claude.ai-account en voeg jezelf toe aan je gezin.'],['Start een activiteit','Een feestje, weekend of vakantie, met de gezinnen die meedoen.'],['Scan je bonnetjes','Neem een foto; Claude leest product, aantal en prijs uit.'],['Duid aan wie wat nam','Per lijn: iedereen samen, of enkel bepaalde gezinnen.'],['Reken af','De app toont wie hoeveel aan wie moet betalen.']];
+  return `<h2 style="font-size:clamp(28px,6vw,40px)">Kosten eerlijk verdelen tussen gezinnen</h2>
+  <p style="max-width:62ch">Deze app draait op claude.ai: daar gebeuren het aanmelden, het bewaren van de bonnetjes en het uitlezen van de foto's. Open de app via de knop hieronder. Je moet daarvoor uitgenodigd zijn door de eigenaar.</p>
+  <p><a class="btn pri big" href="${APP_URL}">Open de app op claude.ai</a></p>
+  <h2>Zo werkt het</h2>
+  <div class="grid">${steps.map(([t,d],i)=>`<div class="slip"><div class="row"><b>${t}</b><span class="amt">${i+1}</span></div><div class="m">${d}</div></div>`).join('')}</div>
+  <p class="muted" style="margin-top:24px">Broncode: <a href="https://github.com/jimhoefnagels/bonnetjes-delen" style="color:inherit">github.com/jimhoefnagels/bonnetjes-delen</a></p>`;
+}
+
 /* ---------- herladen-bestendig ---------- */
 function snap(){window.claude?.hot?.snapshot?.(()=>({tab:S.tab,draft:S.draft&&!busy?{...S.draft,status:''}:null}))}
 
@@ -495,7 +507,7 @@ function snap(){window.claude?.hot?.snapshot?.(()=>({tab:S.tab,draft:S.draft&&!b
 async function start(saved){
   if(saved?.tab)S.tab=saved.tab;
   const pending=saved?.draft||null;
-  if(!window.claude?.use){S.err='Deze app werkt alleen geopend via claude.ai.';$('#who').textContent='Niet verbonden';render();return}
+  if(!window.claude?.use){$('#who').remove();$('#main').innerHTML=landing();return}
   const timer=setTimeout(()=>{if(!S.db){S.err='Verbinden duurt lang. Ben je aangemeld bij claude.ai en heeft de eigenaar je uitgenodigd?';render()}},10000);
   S.user=await claude.use('user');
   if(S.user){try{S.me=await S.user.id();const p=await S.user.me();if(S.me)S.names[S.me]=p?.name||'Jij';$('#who').textContent=p?.name||'Aangemeld'}catch{}}

@@ -19,6 +19,10 @@ De app is één bestand, `index.html`, en draait als Claude-artifact op claude.a
 | `sample` (images) | Claude leest het bonnetje uit |
 | `assets` (upload: interact) | foto van het bonnetje bewaren |
 
-Buiten claude.ai (bv. lokaal of via GitHub Pages) opent de pagina wel, maar zonder login, opslag en uitlezen.
+Buiten claude.ai (bv. via GitHub Pages) toont de pagina een startpagina met uitleg en een knop naar de app op claude.ai.
+
+## GitHub Pages
+
+Zet Pages aan via **Settings → Pages → Build and deployment**: Source *Deploy from a branch*, branch `main`, map `/ (root)`. De pagina komt dan op https://jimhoefnagels.github.io/bonnetjes-delen/.
 
 Gebruikers moeten door de eigenaar uitgenodigd worden als **Editor** om te kunnen opslaan en foto's te uploaden.
