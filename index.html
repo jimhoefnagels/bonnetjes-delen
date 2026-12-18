@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bonnetjes delen</title>
+<meta name="claude:search" content="Gedeelde app om kosten van een feestje, weekend of vakantie tussen gezinnen te verdelen. Je maakt een activiteit, scant kassabonnetjes met de gsm-camera, Claude leest product, aantal en prijs uit, en per lijn kies je welke gezinnen het namen. Op het einde toont de afrekening wie hoeveel aan wie moet betalen. Lijkt op een kostendeler of gedeelde uitgaven-app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6ece8);--mute:light-dark(#6b5651,#bba9a3);
+--card:light-dark(#fff,#2a201c);--line:light-dark(#f0c9bf,#44342e);--acc:light-dark(#0d7680,#3fb5bf);--onacc:light-dark(#fff,#08262a);
+--neg:light-dark(#990f3d,#ff7aa3);--band:light-dark(#0d7680,#0b3d42);--onband:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;width:100%}
+label.f{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.btn.big{min-height:60px;font-size:18px;padding:0 24px;border-radius:30px}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn.del{color:var(--neg)}
+.ico{width:44px;height:44px;border-radius:50%;display:inline-grid;place-items:center;flex:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+header{background:var(--band);color:var(--onband)}
+.hin{max-width:1100px;margin:0 auto;padding:20px 16px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hin h1{margin:0;font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800;flex:1 1 240px}
+.hin h1 small{display:block;font-size:16px;font-weight:400;opacity:.85;margin-top:6px}
+.hin a{color:inherit}
+#who{font-size:14px;padding:6px 12px;border-radius:16px;background:rgba(255,255,255,.14)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+h2{font-size:24px;margin:28px 0 12px;line-height:1.15}
+h2:first-child{margin-top:0}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:28px 0 12px}
+.bar h2{margin:0;flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:start;display:block;width:100%;color:inherit;text-decoration:none}
+.card b{display:block;font-size:18px;line-height:1.25}
+.card .m{color:var(--mute);font-size:14px}
+.card .amt{font-size:22px;font-weight:800;margin-top:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--bg);margin:6px 4px 0 0}
+.tag.on{background:var(--acc);color:var(--onacc)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:24px 18px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.msg{padding:12px 16px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--acc);margin-bottom:14px}
+.msg.err{border-color:var(--neg)}
+.muted{color:var(--mute);font-size:14px}
+.back{display:inline-flex;align-items:center;gap:4px;color:inherit;font-weight:600;text-decoration:none;min-height:44px}
+
+/* activity */
+.evhead{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}
+.evhead h2{font-size:clamp(28px,6vw,40px);margin:0;flex:1 1 260px;line-height:1.05}
+.scan{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line);margin:14px 0}
+.scan .t{flex:1 1 220px}.scan .t b{font-size:20px;display:block}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:20px 0 14px}
+.tabs button{min-height:46px;padding:0 18px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--acc)}
+.slip{position:relative;background:var(--card);border-radius:6px 6px 0 0;padding:14px 16px 18px;text-align:start;width:100%;color:inherit;
+-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.slip .row{display:flex;gap:10px;align-items:baseline}
+.slip b{flex:1;font-size:18px}
+.slip .amt{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.slip .m{color:var(--mute);font-size:14px}
+
+/* settlement */
+.big{font-size:clamp(30px,7vw,46px);font-weight:800;line-height:1.05}
+.bal{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.fam{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.fam .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fam .top b{flex:1 1 140px;font-size:18px}
+.fam .s{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.pos{color:var(--acc)}.negc{color:var(--neg)}
+.fam .nums{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:2px}
+.track{display:grid;grid-template-columns:1fr 1fr;height:12px;margin-top:10px}
+.track i{display:block;height:100%}
+.track .l{display:flex;justify-content:flex-end;border-right:2px solid var(--ink)}
+.track .l i{background:var(--neg);border-radius:6px 0 0 6px}
+.track .r i{background:var(--acc);border-radius:0 6px 6px 0}
+.tr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line);margin-bottom:8px;font-size:17px}
+.tr .a{font-weight:800;font-size:22px;margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.tr svg{color:var(--acc)}
+
+/* editor */
+#ed{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}
+#ed.on{display:flex}
+.etop{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--band);color:var(--onband);padding-top:max(8px,env(safe-area-inset-top))}
+.etop h3{flex:1;margin:0;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.etop .btn{background:#fff;color:#0d4a50;border-color:#fff}
+.ebody{flex:1;overflow:auto;padding:14px 14px 40px}
+.ewrap{max-width:760px;margin:0 auto}
+.ph{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ph img{width:76px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
+.ph .st{flex:1;font-size:15px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(1turn)}}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.items{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.it .l1{display:grid;grid-template-columns:minmax(0,1fr) 64px 96px 40px;gap:6px;align-items:center}
+.it .l1 input{min-height:42px}
+.it .q,.it .p{text-align:end;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);font-size:14px;font-weight:600;background:var(--bg)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.chip.x{border-style:dashed;background:none}
+.wts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wts label{display:flex;gap:6px;align-items:center;font-size:14px;background:var(--bg);border-radius:10px;padding:4px 8px}
+.wts input{width:64px;min-height:36px;text-align:end}
+.sum{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.sum b{font-size:22px}
+.warn{color:var(--neg);font-weight:600;font-size:14px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:40;display:none;overflow:auto;padding:10px}
+#zoom.on{display:block}#zoom img{width:100%;max-width:900px;display:block;margin:0 auto}
+#zoom button{position:fixed;top:10px;right:10px;background:#fff;color:#000}
+
+dialog{border:0;border-radius:18px;padding:0;width:min(540px,94vw);max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(26,24,23,.55)}
+.dh{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.dh h3{margin:0;flex:1;font-size:20px}
+.db{padding:6px 20px 16px}
+.df{display:flex;gap:8px;justify-content:flex-end;padding:10px 20px 18px;flex-wrap:wrap}
+.df .sp{flex:1}
+.pick{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.pick label{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:52px}
+.pick label span{flex:1;font-weight:600}
+.pick input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+.pick input[type=number]{width:70px;min-height:38px;text-align:end}
+.mem{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:10px;background:var(--card);margin-top:6px}
+.mem span{flex:1}
+.hits button{display:block;width:100%;text-align:start;padding:10px 12px;border-radius:10px;min-height:44px}
+.hits button:hover{background:var(--card)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;z-index:50;display:none;max-width:90vw}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+@media (max-width:520px){.it .l1{grid-template-columns:minmax(0,1fr) 52px 84px 36px;gap:4px}.it .l1 input{padding:6px}}
+</style>
+</head>
+<body>
+<header><div class="hin">
+  <h1><a href="#" style="text-decoration:none">Bonnetjes delen</a><small>Scan, verdeel per gezin en reken af</small></h1>
+  <span id="who">Verbinden…</span>
+</div></header>
+<main id="main"><p class="muted">Laden…</p></main>
+
+<input type="file" id="cam" accept="image/*" capture="environment" class="vh" tabindex="-1">
+<input type="file" id="gal" accept="image/*" class="vh" tabindex="-1">
+
+<section id="ed" aria-label="Bonnetje bewerken">
+  <div class="etop">
+    <button class="ico" id="edClose" aria-label="Sluiten zonder opslaan"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h3 id="edTitle">Bonnetje</h3>
+    <button class="btn" id="edSave">Opslaan</button>
+  </div>
+  <div class="ebody"><div class="ewrap" id="edBody"></div></div>
+</section>
+<div id="zoom"><button class="btn sm" id="zoomX">Sluiten</button><img id="zoomImg" alt="Foto van het bonnetje"></div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=new Intl.NumberFormat('nl-BE',{style:'currency',currency:'EUR'});
+const eur=n=>fmt.format(Math.round((+n||0)*100)/100);
+const uid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dShow=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return s||'';const[y,m,d]=s.split('-');return `${+d}/${+m}/${y}`};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:0};
+const I={
+ back:'<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+ cam:'<svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>',
+ img:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
+ pen:'<svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ arr:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+const S={db:null,user:null,assets:null,sample:null,me:null,fams:[],events:[],receipts:[],names:{},tab:'bon',draft:null,loaded:{f:0,e:0,r:0},err:''};
+const famName=id=>S.fams.find(f=>f.id===id)?.name||'Onbekend gezin';
+const myFam=()=>S.fams.find(f=>(f.members||[]).includes(S.me));
+const curEv=()=>{const h=location.hash.slice(1);return h.startsWith('ev-')?S.events.find(e=>e.id===h):null};
+const recs=ev=>S.receipts.filter(r=>r.eventId===ev.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+const itemsSum=r=>(r.items||[]).reduce((s,i)=>s+num(i.p),0);
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+async function save(path,obj){try{await S.db.doc(path).set(obj);return true}catch(e){toast('Opslaan lukte niet: '+(e?.message||e));return false}}
+async function del(path){try{await S.db.doc(path).delete();return true}catch(e){toast('Verwijderen lukte niet: '+(e?.message||e));return false}}
+
+/* ---------- verdeling ---------- */
+function weightsFor(item,ev){
+  if(item.a&&Object.keys(item.a).length)return item.a;
+  const w={};(ev.fams||[]).forEach(f=>w[f]=num(ev.heads?.[f])||1);return w;
+}
+function settle(ev){
+  const rs=recs(ev),fams=[...ev.fams||[]],paid={},share={};
+  const add=f=>{if(!fams.includes(f))fams.push(f)};
+  rs.forEach(r=>{if(r.paidBy)add(r.paidBy);(r.items||[]).forEach(i=>Object.keys(weightsFor(i,ev)).forEach(add))});
+  fams.forEach(f=>{paid[f]=0;share[f]=0});
+  let total=0;
+  rs.forEach(r=>{const s=itemsSum(r);total+=s;if(r.paidBy)paid[r.paidBy]+=s;
+    (r.items||[]).forEach(i=>{const w=weightsFor(i,ev),W=Object.values(w).reduce((a,b)=>a+num(b),0);if(!W)return;
+      for(const f in w)share[f]+=num(i.p)*num(w[f])/W})});
+  const rows=fams.map(f=>({f,paid:paid[f],share:share[f],bal:Math.round((paid[f]-share[f])*100)}));
+  const deb=rows.filter(r=>r.bal<0).map(r=>({f:r.f,c:-r.bal})).sort((a,b)=>b.c-a.c);
+  const cre=rows.filter(r=>r.bal>0).map(r=>({f:r.f,c:r.bal})).sort((a,b)=>b.c-a.c);
+  const tr=[];let i=0,j=0;
+  while(i<deb.length&&j<cre.length){const c=Math.min(deb[i].c,cre[j].c);if(c>0)tr.push({from:deb[i].f,to:cre[j].f,c:c/100});deb[i].c-=c;cre[j].c-=c;if(!deb[i].c)i++;if(!cre[j].c)j++}
+  return{rows,tr,total,count:rs.length};
+}
+
+/* ---------- weergave ---------- */
+function render(){
+  if(S.draft)return;
+  const m=$('#main');
+  if(!S.db){m.innerHTML=S.err?`<div class="msg err">${esc(S.err)}</div>`:'<p class="muted">Laden…</p>';return}
+  const ev=curEv();
+  if(location.hash.startsWith('#ev-')&&!ev){m.innerHTML=S.loaded.e?'<div class="empty"><b>Activiteit niet gevonden</b><a href="#" class="btn">Naar overzicht</a></div>':'<p class="muted">Laden…</p>';return}
+  m.innerHTML=ev?evView(ev):home();
+}
+function home(){
+  const mf=myFam();
+  const evs=[...S.events].sort((a,b)=>(a.closed-b.closed)||(b.date||'').localeCompare(a.date||''));
+  return `${!mf&&S.me&&S.loaded.f?`<div class="msg">Je hoort nog bij geen gezin. ${S.fams.length?'Open je gezin hieronder en voeg jezelf toe, of maak een nieuw gezin.':'Maak eerst je gezin aan.'}</div>`:''}
+  <div class="bar" style="margin-top:0"><h2>Activiteiten</h2><button class="btn pri" data-act="newEv">Nieuwe activiteit</button></div>
+  ${evs.length?`<div class="grid">${evs.map(e=>{const s=settle(e);return `<a class="card" href="#${esc(e.id)}"><b>${esc(e.name)}</b><span class="m">${esc(dShow(e.date))} · ${s.count} bonnetje${s.count==1?'':'s'}</span><div class="amt">${eur(s.total)}</div>${e.closed?'<span class="tag">Afgesloten</span>':'<span class="tag on">Loopt</span>'}${(e.fams||[]).map(f=>`<span class="tag">${esc(famName(f))}</span>`).join('')}</a>`}).join('')}</div>`
+   :`<div class="empty"><b>Nog geen activiteiten</b>Maak er een voor je feestje, weekend of vakantie en kies welke gezinnen meedoen.</div>`}
+  <div class="bar"><h2>Gezinnen</h2><button class="btn" data-act="newFam">Nieuw gezin</button></div>
+  ${S.fams.length?`<div class="grid">${[...S.fams].sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<button class="card" data-act="editFam" data-id="${esc(f.id)}"><b>${esc(f.name)}${f===mf?' <span class="tag on">Jouw gezin</span>':''}</b><span class="m">${(f.members||[]).length?esc((f.members||[]).map(id=>S.names[id]||'…').join(', ')):'Nog geen leden'}</span></button>`).join('')}</div>`
+   :`<div class="empty"><b>Nog geen gezinnen</b>Een gezin is een groep mensen die samen betaalt, bijvoorbeeld “Familie Peeters”.</div>`}`;
+}
+function evView(ev){
+  const s=settle(ev),rs=recs(ev);
+  return `<a class="back" href="#">${I.back} Alle activiteiten</a>
+  <div class="evhead"><h2>${esc(ev.name)}</h2><button class="btn sm" data-act="editEv">${I.pen} Aanpassen</button></div>
+  <div class="muted">${esc(dShow(ev.date))} · ${(ev.fams||[]).map(f=>esc(famName(f))+' ('+(num(ev.heads?.[f])||1)+')').join(', ')||'nog geen gezinnen gekozen'}</div>
+  ${ev.closed?'<div class="msg" style="margin-top:12px">Deze activiteit is afgesloten. Je kan nog wel bonnetjes aanpassen.</div>':''}
+  <div class="scan"><div class="t"><b>Nieuw bonnetje</b><span class="muted">Neem een foto; Claude leest product, aantal en prijs uit.</span></div>
+   <button class="btn pri big" data-act="cam">${I.cam} Scannen</button>
+   <button class="btn" data-act="gal">${I.img} Uit galerij</button>
+   <button class="btn" data-act="manual">Zonder foto</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="bon" aria-selected="${S.tab==='bon'}">Bonnetjes (${rs.length})</button><button role="tab" data-tab="af" aria-selected="${S.tab==='af'}">Afrekening</button></div>
+  ${S.tab==='bon'?bonList(ev,rs):afr(ev,s)}`;
+}
+function bonList(ev,rs){
+  if(!rs.length)return '<div class="empty"><b>Nog geen bonnetjes</b>Scan het eerste bonnetje hierboven.</div>';
+  return `<div class="grid">${rs.map(r=>{const own=(r.items||[]).filter(i=>i.a&&Object.keys(i.a).length).length;const t=itemsSum(r);
+   return `<button class="slip" data-act="openR" data-id="${esc(r.id)}"><div class="row"><b>${esc(r.shop||'Bonnetje')}</b><span class="amt">${eur(t)}</span></div>
+   <div class="m">${esc(dShow(r.date))} · betaald door ${esc(r.paidBy?famName(r.paidBy):'?')}</div>
+   <div class="m">${(r.items||[]).length} lijnen · ${own?own+' apart verdeeld':'alles gedeeld'}${r.total&&Math.abs(num(r.total)-t)>0.01?' · <span class="warn">wijkt af van totaal '+eur(r.total)+'</span>':''}</div></button>`}).join('')}</div>`;
+}
+function afr(ev,s){
+  if(!s.count)return '<div class="empty"><b>Nog niets af te rekenen</b>Zodra er bonnetjes zijn, zie je hier wie wat moet betalen.</div>';
+  const max=Math.max(...s.rows.map(r=>Math.abs(r.bal)),1);
+  return `<div class="muted">Totaal uitgegeven</div><div class="big">${eur(s.total)}</div>
+  <h2>Wie betaalt wie</h2>
+  ${s.tr.length?s.tr.map(t=>`<div class="tr"><b>${esc(famName(t.from))}</b>${I.arr}<b>${esc(famName(t.to))}</b><span class="a">${eur(t.c)}</span></div>`).join(''):'<div class="msg">Alles staat gelijk: niemand moet iets betalen.</div>'}
+  <button class="btn sm" data-act="copy" style="margin-top:6px">Kopieer afrekening</button>
+  <h2>Per gezin</h2>
+  <div class="bal">${s.rows.map(r=>{const p=Math.abs(r.bal)/max*100;return `<div class="fam"><div class="top"><b>${esc(famName(r.f))}</b><span class="s ${r.bal<0?'negc':'pos'}">${r.bal<0?'moet '+eur(-r.bal/100):r.bal>0?'krijgt '+eur(r.bal/100):'staat gelijk'}</span></div>
+   <div class="nums"><span>Betaald ${eur(r.paid)}</span><span>Aandeel ${eur(r.share)}</span></div>
+   <div class="track"><div class="l">${r.bal<0?`<i style="width:${p}%"></i>`:''}</div><div class="r">${r.bal>0?`<i style="width:${p}%"></i>`:''}</div></div></div>`}).join('')}</div>
+  <p class="muted">Lijnen die op “Iedereen” staan, worden verdeeld volgens het aantal personen per gezin (aan te passen via Aanpassen).</p>`;
+}
+function copyText(ev){
+  const s=settle(ev);
+  return [`Afrekening ${ev.name} (${dShow(ev.date)})`,`Totaal: ${eur(s.total)}`,'',...s.rows.map(r=>`${famName(r.f)}: betaald ${eur(r.paid)}, aandeel ${eur(r.share)}`),'',...(s.tr.length?s.tr.map(t=>`${famName(t.from)} betaalt ${eur(t.c)} aan ${famName(t.to)}`):['Niemand moet iets betalen.'])].join('\n');
+}
+
+/* ---------- dialogen ---------- */
+const dlg=$('#dlg'),dform=$('#dlgForm');
+function openDlg(title,body,foot){dform.innerHTML=`<div class="dh"><h3>${esc(title)}</h3><button class="ico" value="x" aria-label="Sluiten">${I.x}</button></div><div class="db">${body}</div><div class="df">${foot}</div>`;dlg.showModal()}
+function evDlg(ev){
+  const e=ev||{fams:myFam()?[myFam().id]:[],heads:{},date:today(),name:''};
+  openDlg(ev?'Activiteit aanpassen':'Nieuwe activiteit',
+   `<label class="f" for="evName">Naam</label><input id="evName" value="${esc(e.name)}" placeholder="Weekend Ardennen" required>
+    <label class="f" for="evDate">Datum</label><input id="evDate" type="date" value="${esc(e.date)}">
+    <label class="f">Welke gezinnen doen mee? (en met hoeveel personen)</label>
+    ${S.fams.length?`<div class="pick">${S.fams.map(f=>`<label><input type="checkbox" name="evf" value="${esc(f.id)}" ${(e.fams||[]).includes(f.id)?'checked':''}><span>${esc(f.name)}</span><input type="number" min="0" step="1" inputmode="numeric" data-heads="${esc(f.id)}" aria-label="Personen ${esc(f.name)}" value="${num(e.heads?.[f.id])||Math.max(1,(f.members||[]).length)}"></label>`).join('')}</div>`:'<p class="muted">Maak eerst gezinnen aan op het overzicht.</p>'}
+    ${ev?`<div class="pick" style="margin-top:14px"><label><input type="checkbox" id="evClosed" ${e.closed?'checked':''}><span>Afgesloten (afgerekend)</span></label></div>`:''}`,
+   `${ev?'<button type="button" class="btn del" data-act="delEv">Verwijderen</button><span class="sp"></span>':''}<button class="btn" value="x">Annuleren</button><button class="btn pri" type="button" data-act="saveEv">Opslaan</button>`);
+  dform.dataset.id=ev?.id||'';
+}
+async function saveEv(){
+  const name=$('#evName').value.trim();if(!name){$('#evName').focus();return}
+  const id=dform.dataset.id||uid('ev'),old=S.events.find(e=>e.id===id)||{};
+  const fams=[...dform.querySelectorAll('[name=evf]:checked')].map(c=>c.value),heads={};
+  dform.querySelectorAll('[data-heads]').forEach(i=>{if(fams.includes(i.dataset.heads))heads[i.dataset.heads]=Math.max(0,num(i.value))||1});
+  const o={...old,id,name,date:$('#evDate').value||today(),fams,heads,closed:!!$('#evClosed')?.checked,createdBy:old.createdBy||S.me||null,at:old.at||Date.now()};
+  if(await save('events/'+id,o)){dlg.close();if(!old.id)location.hash=id}
+}
+let famDraft=null;
+function famDlg(f){
+  famDraft=f?{...f,members:[...(f.members||[])]}:{id:uid('fam'),name:'',members:S.me&&!myFam()?[S.me]:[]};
+  openDlg(f?'Gezin':'Nieuw gezin',
+   `<label class="f" for="fName">Naam</label><input id="fName" value="${esc(famDraft.name)}" placeholder="Familie Peeters" required>
+    <label class="f">Leden met een account</label><div id="mems"></div>
+    ${S.user?.search?`<label class="f" for="fSearch">Persoon toevoegen</label><input id="fSearch" type="search" placeholder="Zoek op naam" autocomplete="off"><div class="hits" id="hits"></div>`:''}
+    ${S.me&&!famDraft.members.includes(S.me)?'<button type="button" class="btn sm" data-act="addMe" style="margin-top:10px">Ik hoor bij dit gezin</button>':''}
+    <p class="muted">Iemand kan maar bij één gezin horen. Wie de app gebruikt, moet door de eigenaar uitgenodigd zijn.</p>`,
+   `${f?'<button type="button" class="btn del" data-act="delFam">Verwijderen</button><span class="sp"></span>':''}<button class="btn" value="x">Annuleren</button><button class="btn pri" type="button" data-act="saveFam">Opslaan</button>`);
+  drawMems();
+}
+async function drawMems(){
+  const box=$('#mems');if(!box)return;
+  const ids=famDraft.members;await names(ids);
+  box.innerHTML=ids.length?ids.map(id=>`<div class="mem"><span>${esc(S.names[id]||'Iemand')}${id===S.me?' (jij)':''}</span><button type="button" class="ico" data-act="rmMem" data-id="${esc(id)}" aria-label="Verwijder">${I.x}</button></div>`).join(''):'<p class="muted">Nog niemand.</p>';
+}
+async function saveFam(){
+  const name=$('#fName').value.trim();if(!name){$('#fName').focus();return}
+  famDraft.name=name;
+  for(const o of S.fams)if(o.id!==famDraft.id&&(o.members||[]).some(m=>famDraft.members.includes(m))){
+    if(!await save('families/'+o.id,{...o,members:o.members.filter(m=>!famDraft.members.includes(m))}))return}
+  if(await save('families/'+famDraft.id,famDraft))dlg.close();
+}
+async function names(ids){
+  const need=[...new Set(ids)].filter(i=>i&&!(i in S.names));if(!need.length||!S.user?.profiles)return;
+  try{const ps=await S.user.profiles(need);need.forEach(i=>S.names[i]=ps?.[i]?.name||'Iemand')}catch{need.forEach(i=>S.names[i]='Iemand')}
+}
+
+/* ---------- bonnetje bewerken ---------- */
+const ed=$('#ed'),eb=$('#edBody');
+let photoUrl='',busy=0;
+function openEditor(d){S.draft=d;ed.classList.add('on');document.body.style.overflow='hidden';drawEditor();snap()}
+function closeEditor(){S.draft=null;ed.classList.remove('on');document.body.style.overflow='';if(photoUrl.startsWith('blob:'))URL.revokeObjectURL(photoUrl);photoUrl='';snap();render()}
+function drawEditor(){
+  const d=S.draft,ev=S.events.find(e=>e.id===d.eventId);if(!ev){closeEditor();return}
+  $('#edTitle').textContent=d.shop||'Bonnetje';
+  const fams=[...new Set([...(ev.fams||[]),...(d.paidBy?[d.paidBy]:[])])];
+  const src=photoUrl||(d.photo?'/_blob/'+d.photo:'');
+  eb.innerHTML=`${src||d.status?`<div class="ph">${src?`<button type="button" data-act="zoom" aria-label="Foto vergroten"><img src="${esc(src)}" alt=""></button>`:''}<div class="st" id="edStatus">${d.status||''}</div></div>`:''}
+   <div class="three">
+    <div><label class="f" for="eShop">Winkel</label><input id="eShop" value="${esc(d.shop)}" placeholder="Winkel"></div>
+    <div><label class="f" for="eDate">Datum</label><input id="eDate" type="date" value="${esc(d.date)}"></div>
+    <div><label class="f" for="ePaid">Betaald door</label><select id="ePaid">${fams.map(f=>`<option value="${esc(f)}" ${f===d.paidBy?'selected':''}>${esc(famName(f))}</option>`).join('')}</select></div>
+   </div>
+   <label class="f">Producten · tik op een gezin om aan te duiden wie het nam</label>
+   <div class="items" id="items">${d.items.map((it,k)=>itemHtml(it,k,ev)).join('')}</div>
+   <button type="button" class="btn sm" data-act="addIt" style="margin-top:10px">Lijn toevoegen</button>
+   <div class="sum" id="sumBox"></div>
+   ${d.id&&!d.isNew?'<button type="button" class="btn del sm" data-act="delR" style="margin-top:18px">Bonnetje verwijderen</button>':''}`;
+  drawSum();
+}
+function itemHtml(it,k,ev){
+  const all=!it.a||!Object.keys(it.a).length;
+  return `<div class="it" data-k="${k}"><div class="l1">
+   <input class="n" data-f="n" value="${esc(it.n)}" placeholder="Product" aria-label="Product">
+   <input class="q" data-f="q" value="${esc(it.q)}" inputmode="decimal" aria-label="Aantal">
+   <input class="p" data-f="p" value="${esc(it.p===''?'':String(it.p).replace('.',','))}" inputmode="decimal" placeholder="0,00" aria-label="Prijs">
+   <button type="button" class="ico" data-act="rmIt" aria-label="Lijn verwijderen">${I.x}</button></div>
+   <div class="chips"><button type="button" class="chip ${all?'on':''}" data-act="all">Iedereen</button>
+   ${(ev.fams||[]).map(f=>`<button type="button" class="chip ${!all&&it.a[f]?'on':''}" data-act="fam" data-f="${esc(f)}">${esc(famName(f))}${!all&&it.a[f]&&it.w?' ×'+it.a[f]:''}</button>`).join('')}
+   <button type="button" class="chip x" data-act="wt" aria-pressed="${!!it.w}">Verdeel in aantallen</button></div>
+   ${it.w?`<div class="wts">${(ev.fams||[]).map(f=>`<label>${esc(famName(f))}<input type="number" min="0" step="1" inputmode="decimal" data-wf="${esc(f)}" value="${all?'':(it.a[f]||0)}" placeholder="0"></label>`).join('')}</div>`:''}</div>`;
+}
+function redrawItem(k){const ev=S.events.find(e=>e.id===S.draft.eventId);const el=eb.querySelector(`.it[data-k="${k}"]`);if(el){el.outerHTML=itemHtml(S.draft.items[k],k,ev)}drawSum();snap()}
+function drawSum(){
+  const d=S.draft,b=$('#sumBox');if(!b)return;const s=d.items.reduce((a,i)=>a+num(i.p),0);
+  b.innerHTML=`<div style="flex:1 1 160px"><div class="muted">Som van de lijnen</div><b>${eur(s)}</b></div>
+   <div style="flex:1 1 160px"><label class="f" for="eTot" style="margin-top:0">Totaal op bonnetje</label><input id="eTot" inputmode="decimal" value="${esc(d.total===''||d.total==null?'':String(d.total).replace('.',','))}" placeholder="0,00"></div>
+   <div style="flex:1 1 100%" id="sumWarn">${warnTxt(s)}</div>`;
+}
+function warnTxt(s){const t=S.draft.total;return t!==''&&t!=null&&Math.abs(num(t)-s)>0.01?`<span class="warn">Verschil van ${eur(num(t)-s)} met het totaal: controleer prijzen of kortingen (korting = negatieve prijs).</span>`:''}
+function newDraft(ev){const mf=myFam();return{id:uid('bon'),isNew:true,eventId:ev.id,shop:'',date:today(),paidBy:mf&&(ev.fams||[]).includes(mf.id)?mf.id:(ev.fams||[])[0]||(mf?.id||''),total:'',items:[],photo:null,status:''}}
+async function saveDraft(){
+  const d=S.draft;if(busy){toast('Even wachten, het bonnetje wordt nog gelezen');return}
+  const items=d.items.filter(i=>String(i.n).trim()||num(i.p)).map(i=>({id:i.id||uid('i'),n:String(i.n).trim(),q:String(i.q??'').trim(),p:Math.round(num(i.p)*100)/100,a:i.a&&Object.keys(i.a).length?i.a:null}));
+  const old=S.receipts.find(r=>r.id===d.id)||{};
+  const o={id:d.id,eventId:d.eventId,shop:d.shop.trim(),date:d.date||today(),paidBy:d.paidBy||'',total:d.total===''||d.total==null?null:Math.round(num(d.total)*100)/100,items,photo:d.photo||null,by:old.by||S.me||null,at:old.at||Date.now()};
+  if(await save('receipts/'+d.id,o)){S.tab='bon';closeEditor();toast('Bonnetje opgeslagen')}
+}
+
+async function shrink(file,max=1600){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+const PROMPT=`Je krijgt een foto van een kassabon (meestal Belgisch of Nederlands). Lees elke aangerekende lijn.
+Geef ALLEEN JSON terug in deze vorm:
+{"winkel":"naam van de winkel","datum":"JJJJ-MM-DD of leeg","totaal":12.34,"items":[{"naam":"product","aantal":"2","prijs":3.98}]}
+Regels:
+- "prijs" is het lijnbedrag dat betaald werd voor die lijn (aantal x eenheidsprijs), als getal met punt als decimaalteken.
+- Kortingen, acties en statiegeld-teruggave zijn aparte lijnen met een negatieve prijs.
+- "aantal" is tekst zoals "2" of "1,25 kg"; gebruik "1" als er niets staat.
+- Neem geen subtotalen, btw-overzicht, betaalwijze of wisselgeld op.
+- "totaal" is het te betalen eindbedrag op de bon.
+- Is iets onleesbaar, schrijf dan je beste gok. Is het geen kassabon, geef dan {"winkel":"","datum":"","totaal":null,"items":[]}.`;
+async function readPhoto(file){
+  const ev=curEv();if(!ev)return;
+  const d=newDraft(ev);d.status='<span class="spin"></span>Foto verkleinen…';busy=1;openEditor(d);
+  let blob;
+  try{blob=await shrink(file)}catch{blob=null}
+  if(!blob){busy=0;setStatus('Deze foto kon niet gelezen worden. Vul het bonnetje zelf in.');return}
+  photoUrl=URL.createObjectURL(blob);drawEditor();
+  if(S.assets)S.assets.upload(blob).then(a=>{if(S.draft===d)d.photo=a.id}).catch(()=>{});
+  let can=!!S.sample;try{if(can){const l=await S.sample.limits?.();if(l&&!l.images)can=false}}catch{}
+  if(!can){busy=0;setStatus('Automatisch uitlezen is hier niet beschikbaar. Vul de lijnen zelf in.');if(!d.items.length){d.items.push(blank());drawEditor()}return}
+  setStatus('<span class="spin"></span>Claude leest het bonnetje…');
+  try{
+    const v=await S.sample.json(PROMPT,{images:[blob],modelTier:'default'});
+    if(S.draft!==d)return;
+    const its=Array.isArray(v?.items)?v.items:[];
+    d.shop=String(v?.winkel||'');if(/^\d{4}-\d{2}-\d{2}$/.test(v?.datum||''))d.date=v.datum;
+    d.total=v?.totaal==null?'':num(v.totaal);
+    d.items=its.map(i=>({id:uid('i'),n:String(i?.naam??''),q:String(i?.aantal??'1'),p:num(i?.prijs),a:null}));
+    d.status=its.length?`${its.length} lijnen gelezen. Controleer ze en duid aan wie wat nam.`:'Er werden geen lijnen gevonden. Vul ze zelf in of probeer een scherpere foto.';
+    if(!its.length)d.items.push(blank());
+  }catch(e){
+    if(S.draft!==d)return;
+    d.status=e?.code==='not_granted'?'Uitlezen werd niet toegestaan. Vul de lijnen zelf in.':e?.code==='rate_limited'?'Even te veel aanvragen; probeer straks opnieuw of vul zelf in.':'Uitlezen lukte niet. Vul de lijnen zelf in.';
+    if(!d.items.length)d.items.push(blank());
+  }
+  busy=0;drawEditor();snap();
+}
+const blank=()=>({id:uid('i'),n:'',q:'1',p:'',a:null});
+function setStatus(h){if(S.draft){S.draft.status=h;const e=$('#edStatus');if(e)e.innerHTML=h;else drawEditor()}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act],[data-tab]');if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;snap();render();return}
+  const a=t.dataset.act,ev=curEv(),d=S.draft;
+  const it=t.closest('.it'),k=it?+it.dataset.k:-1;
+  switch(a){
+   case 'newEv':evDlg();break;
+   case 'editEv':evDlg(ev);break;
+   case 'saveEv':saveEv();break;
+   case 'delEv':if(t.dataset.sure){const id=dform.dataset.id;for(const r of S.receipts.filter(r=>r.eventId===id))await del('receipts/'+r.id);if(await del('events/'+id)){dlg.close();location.hash=''}}else{t.dataset.sure=1;t.textContent='Zeker? Ook alle bonnetjes'}break;
+   case 'newFam':famDlg();break;
+   case 'editFam':famDlg(S.fams.find(f=>f.id===t.dataset.id));break;
+   case 'saveFam':saveFam();break;
+   case 'delFam':if(t.dataset.sure){if(await del('families/'+famDraft.id))dlg.close()}else{t.dataset.sure=1;t.textContent='Zeker verwijderen?'}break;
+   case 'addMe':if(!famDraft.members.includes(S.me))famDraft.members.push(S.me);t.remove();drawMems();break;
+   case 'rmMem':famDraft.members=famDraft.members.filter(m=>m!==t.dataset.id);drawMems();break;
+   case 'hit':if(!famDraft.members.includes(t.dataset.id)){S.names[t.dataset.id]=t.textContent;famDraft.members.push(t.dataset.id)}$('#hits').innerHTML='';$('#fSearch').value='';drawMems();break;
+   case 'cam':$('#cam').click();break;
+   case 'gal':$('#gal').click();break;
+   case 'manual':if(ev){const n=newDraft(ev);n.items.push(blank());openEditor(n)}break;
+   case 'openR':{const r=S.receipts.find(x=>x.id===t.dataset.id);if(r)openEditor({...r,isNew:false,shop:r.shop||'',total:r.total??'',items:(r.items||[]).map(i=>({...i,a:i.a?{...i.a}:null,w:i.a&&Object.values(i.a).some(v=>v!=1)})),status:''})}break;
+   case 'copy':try{await navigator.clipboard.writeText(copyText(ev));toast('Afrekening gekopieerd')}catch{toast('Kopiëren lukte niet')}break;
+   case 'zoom':$('#zoomImg').src=photoUrl||(d?.photo?'/_blob/'+d.photo:'');$('#zoom').classList.add('on');break;
+   case 'addIt':d.items.push(blank());drawEditor();eb.querySelector('.it:last-child .n')?.focus();snap();break;
+   case 'rmIt':d.items.splice(k,1);drawEditor();snap();break;
+   case 'all':d.items[k].a=null;redrawItem(k);break;
+   case 'fam':{const i=d.items[k],f=t.dataset.f;if(!i.a||!Object.keys(i.a).length)i.a={[f]:1};else if(i.a[f])delete i.a[f];else i.a[f]=1;if(!Object.keys(i.a).length)i.a=null;redrawItem(k)}break;
+   case 'wt':d.items[k].w=!d.items[k].w;redrawItem(k);break;
+   case 'delR':if(t.dataset.sure){if(await del('receipts/'+d.id))closeEditor()}else{t.dataset.sure=1;t.textContent='Zeker verwijderen?'}break;
+  }
+});
+eb.addEventListener('input',e=>{
+  const d=S.draft,el=e.target;if(!d)return;
+  if(el.id==='eShop'){d.shop=el.value;$('#edTitle').textContent=el.value||'Bonnetje'}
+  else if(el.id==='eDate')d.date=el.value;
+  else if(el.id==='ePaid')d.paidBy=el.value;
+  else if(el.id==='eTot'){d.total=el.value;$('#sumWarn').innerHTML=warnTxt(d.items.reduce((a,i)=>a+num(i.p),0))}
+  else{const it=el.closest('.it');if(!it)return;const i=d.items[+it.dataset.k];
+    if(el.dataset.f){i[el.dataset.f]=el.value;if(el.dataset.f==='p'){const s=d.items.reduce((a,x)=>a+num(x.p),0);$('#sumBox b').textContent=eur(s);$('#sumWarn').innerHTML=warnTxt(s)}}
+    else if(el.dataset.wf){const a={};it.querySelectorAll('[data-wf]').forEach(x=>{const v=num(x.value);if(v>0)a[x.dataset.wf]=v});i.a=Object.keys(a).length?a:null;
+      it.querySelectorAll('.chips .chip[data-f]').forEach(c=>{const f=c.dataset.f;c.classList.toggle('on',!!(i.a&&i.a[f]));c.textContent=famName(f)+(i.a&&i.a[f]?' ×'+i.a[f]:'')});
+      it.querySelector('[data-act=all]').classList.toggle('on',!i.a)}}
+  snap();
+});
+eb.addEventListener('change',e=>{if(e.target.id==='ePaid'&&S.draft){S.draft.paidBy=e.target.value;snap()}});
+$('#edSave').onclick=saveDraft;
+$('#edClose').onclick=()=>{busy=0;closeEditor()};
+$('#zoomX').onclick=()=>$('#zoom').classList.remove('on');
+for(const id of['#cam','#gal'])$(id).addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';if(f)readPhoto(f)});
+let sT;
+dform.addEventListener('input',e=>{
+  if(e.target.id!=='fSearch')return;clearTimeout(sT);const q=e.target.value.trim();
+  sT=setTimeout(async()=>{let hits=[];try{hits=await S.user.search(q)||[]}catch{}
+    const box=$('#hits');if(!box)return;
+    box.innerHTML=hits.filter(h=>!famDraft.members.includes(h.id)).slice(0,8).map(h=>`<button type="button" data-act="hit" data-id="${esc(h.id)}">${esc(h.name||'Iemand')}</button>`).join('')||(q?'<p class="muted">Niemand gevonden. Is die persoon al uitgenodigd voor deze app?</p>':'');
+  },250);
+});
+dform.addEventListener('focusin',e=>{if(e.target.id==='fSearch'&&!e.target.value)e.target.dispatchEvent(new Event('input',{bubbles:true}))});
+dform.addEventListener('submit',e=>{if(e.submitter?.value!=='x'){e.preventDefault()}});
+addEventListener('hashchange',()=>{S.tab='bon';render();snap()});
+
+/* ---------- herladen-bestendig ---------- */
+function snap(){window.claude?.hot?.snapshot?.(()=>({tab:S.tab,draft:S.draft&&!busy?{...S.draft,status:''}:null}))}
+
+/* ---------- opstart ---------- */
+async function start(saved){
+  if(saved?.tab)S.tab=saved.tab;
+  const pending=saved?.draft||null;
+  if(!window.claude?.use){S.err='Deze app werkt alleen geopend via claude.ai.';$('#who').textContent='Niet verbonden';render();return}
+  const timer=setTimeout(()=>{if(!S.db){S.err='Verbinden duurt lang. Ben je aangemeld bij claude.ai en heeft de eigenaar je uitgenodigd?';render()}},10000);
+  S.user=await claude.use('user');
+  if(S.user){try{S.me=await S.user.id();const p=await S.user.me();if(S.me)S.names[S.me]=p?.name||'Jij';$('#who').textContent=p?.name||'Aangemeld'}catch{}}
+  else $('#who').textContent='Niet aangemeld';
+  S.db=await claude.use('db');clearTimeout(timer);
+  if(!S.db){S.err='Je bent niet aangemeld of hebt geen toegang. Vraag de eigenaar om je uit te nodigen.';render();return}
+  const onErr=e=>{S.err='Gegevens laden lukte niet: '+(e?.message||e);toast(S.err)};
+  S.db.collection('families').onSnapshot(async q=>{S.fams=q.docs.map(d=>({id:d.id,...d.data()}));S.loaded.f=1;await names(S.fams.flatMap(f=>f.members||[]));render();if(S.draft&&!busy)drawEditor()},onErr);
+  S.db.collection('events').onSnapshot(q=>{S.events=q.docs.map(d=>({id:d.id,...d.data()}));S.loaded.e=1;render();
+    if(pending&&!S.draft&&S.events.some(e=>e.id===pending.eventId)){openEditor(pending)}},onErr);
+  S.db.collection('receipts').onSnapshot(q=>{S.receipts=q.docs.map(d=>({id:d.id,...d.data()}));S.loaded.r=1;render()},onErr);
+  claude.use('assets').then(a=>S.assets=a).catch(()=>{});
+  claude.use('sample').then(s=>S.sample=s).catch(()=>{});
+  render();
+}
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+}
+</script>
+</body>
+</html>
